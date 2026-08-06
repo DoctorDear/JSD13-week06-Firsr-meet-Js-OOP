@@ -26,17 +26,34 @@ function askForCommand() {
 }
 
 function handleCommand(command) {
-    if (command === "l") {
-        console.log(visitor.moveLeft());
-    } else if (command === "r") {
-        console.log(visitor.moveRight());
-    } else if (command === "i") {
-        inspectLocation();
-    } else if (command === "d") {
-        showZooDirectory();
-    } else {
-        console.log("Please enter l, r, i, d, or q");
+    switch (command) {
+        case "l":
+            console.log(visitor.moveLeft());
+            break;
+        case "r":
+            console.log(visitor.moveRight());
+            break;
+        case "i":
+            inspectLocation();
+            break;
+        case "d":
+            showZooDirectory();
+            break;
+        default:
+            console.log("Please enter l, r, i, d, or q");
+            break;
     }
+    // if (command === "l") {
+    //     console.log(visitor.moveLeft());
+    // } else if (command === "r") {
+    //     console.log(visitor.moveRight());
+    // } else if (command === "i") {
+    //     inspectLocation();
+    // } else if (command === "d") {
+    //     showZooDirectory();
+    // } else {
+    //     console.log("Please enter l, r, i, d, or q");
+    // }
 }
 
 class Animal {
@@ -67,7 +84,7 @@ class Elephant extends Animal {
 
 class Bird extends Animal {
     constructor(name) {
-        super(name, "hornbill", "🦤");
+        super(name, "hornbill", "🐦");
     }
     makeSound() {
         return `${this.name} squawks!`;
