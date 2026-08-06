@@ -73,3 +73,5 @@ zazu.makeSound();
 
 console.log("\nLeo ส่งเสียงคำรามตอบกลับ (Animal Sound):");
 leo.makeSound();
+
+console.log(baloo.hunger)
