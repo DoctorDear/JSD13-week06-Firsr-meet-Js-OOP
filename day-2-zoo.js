@@ -32,6 +32,8 @@ function handleCommand(command) {
         console.log(visitor.moveRight());
     } else if (command === "i") {
         inspectLocation();
+    } else if (command === "d") {
+        showZooDirectory();
     } else {
         console.log("Please enter l, r, i, d, or q");
     }
@@ -178,6 +180,8 @@ function displayZoo() {
         )
         .join(" — ");
     // console.log(pathwayRow.join(" — "));
+    console.log(bannerRow);
+    console.log(placesRow);
     console.log(pathwayRow);
 }
 
