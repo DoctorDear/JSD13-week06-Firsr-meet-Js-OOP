@@ -1,9 +1,12 @@
 {
     "type": "module",
-
     "scripts": {
         "day1": "node my-zoo.js",
         "day2": "node day-2-zoo.js",
-        "day3": "node first-meet-fetch.js"
+        "day3": "node first-meet-fetch.js",
+        "api": "node --env-file=.env src/first-meet-fetch/api.js"
+    },
+    "dependencies": {
+        "dotenv": "^17.4.2"
     }
 }

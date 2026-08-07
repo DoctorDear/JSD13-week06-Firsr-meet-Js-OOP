@@ -3,6 +3,7 @@ import { createInterface } from "node:readline";
 import Visitor from "./src/models/visitor.js";
 import Animal, { Lion, Elephant, Bird, Bear } from "./src/models/animal.js";
 import createZooPath, { zooName } from "./src/models/zoo.js";
+import { fetchAnimalFromNinja } from "./src/first-meet-fetch/api.js";
 
 // 🚀 สร้างวัตถุและข้อมูล (State)
 const rl = createInterface({
@@ -29,6 +30,7 @@ function showZooDirectory() {
 }
 
 function displayZoo() {
+    console.log("");
     const bannerRow = [`=== ${zooName} ===`];
     const placesRow = zooPath.map((location) => location.symbol).join(" — ");
     const pathwayRow = zooPath
@@ -39,17 +41,34 @@ function displayZoo() {
     console.log(bannerRow.join(""));
     console.log(placesRow);
     console.log(pathwayRow);
+    console.log("─".repeat(40));
 }
 
 function inspectLocation() {
     const location = zooPath[visitor.locationIndex];
+    console.log("\n----------------------------------------");
     console.log(`\nYou are at: ${location.name}`);
     if (location.description) {
         console.log(location.description);
     }
     if (location.animal) {
         console.log(`${location.animal.name} is a ${location.animal.species}`);
-        console.log(location.animal.makeSound());
+        // console.log(location.animal.makeSound());
+
+        // ถ้าเป็นสัตว์คลาสเดิมที่มี makeSound() ให้ส่งเสียงร้อง
+        if (typeof location.animal.makeSound === "function") {
+            console.log(location.animal.makeSound());
+        }
+
+        // 📖 ถ้ามีข้อมูลจาก API ให้แสดงผลเพิ่ม!
+        if (location.animal.scientificName) {
+            console.log(
+                `📖 Scientific Name: ${location.animal.scientificName}`,
+            );
+        }
+        if (location.animal.slogan) {
+            console.log(`💬 Slogan: ${location.animal.slogan}`);
+        }
     }
 }
 
@@ -77,6 +96,9 @@ function handleCommand(command) {
         case "d":
             showZooDirectory();
             break;
+        case "a":
+            addAnimalFromApi();
+            break;
         default:
             console.log("Please enter l, r, i, d, or q");
             break;
@@ -85,7 +107,7 @@ function handleCommand(command) {
 
 function askForCommand() {
     rl.question(
-        "\n[l] Left | [r] Right | [i] Inspect | [d] Directory | [q] Quit\n> ",
+        "\n[l] Left | [r] Right | [i] Inspect | [a] Add Animal | [d] Directory | [q] Quit\n> ",
         (answer) => {
             const command = answer.trim().toLowerCase();
             if (command === "q") {
@@ -93,7 +115,46 @@ function askForCommand() {
                 rl.close();
                 return;
             }
+            if (command === "a") {
+                addAnimalFromApi();
+                return;
+            }
             handleCommand(command);
+            displayZoo();
+            askForCommand();
+        },
+    );
+}
+
+async function addAnimalFromApi() {
+    rl.question(
+        "\nEnter animal species to add (e.g., panda, cheetah, wolf): ",
+        async (species) => {
+            console.log(`🔍 Searching for "${species}" data from Ninja API...`);
+            // ดึง data จาก api
+            const info = await fetchAnimalFromNinja(species.trimEnd());
+
+            if (!info) {
+                console.log(`❌ Animal not found.`);
+                askForCommand();
+                return;
+            }
+
+            // ให้ API เติมข้อมูลให้เองอัตโนมัติ!
+            const newAnimal = new Animal(info.name, species, "🐾");
+            newAnimal.scientificName = info.taxonomy?.scientific_name;
+            newAnimal.slogan = info.characteristics?.slogan;
+
+            // ใส่ animal เข้า zoo
+            animals.push(newAnimal);
+            zooPath.splice(zooPath.length - 1, 0, {
+                symbol: "🐾",
+                name: `${info.name} enclosure`,
+                animal: newAnimal,
+            });
+            console.log(
+                `🎉 Successfully added ${info.name} (${info.taxonomy?.scientific_name}) to the zoo!`,
+            );
             displayZoo();
             askForCommand();
         },

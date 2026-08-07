@@ -15,9 +15,9 @@ export default class Visitor {
     }
 
     // ย้ายตำแหน่งไปทางขวา
-    moveRight() {
-        if (this.locationIndex === zooPath.length - 1) {
-            return `is already at the end of the zoo.`;
+    moveRight(maxIndex) {
+        if (this.locationIndex === maxIndex) {
+            return `${this.name} is already at the end of the zoo.`;
         }
         this.locationIndex++;
         return `${this.name} walks to the right.`;
