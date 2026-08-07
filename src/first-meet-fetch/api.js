@@ -11,12 +11,13 @@ export async function fetchAnimalFromNinja(species) {
             },
         );
         const animalsData = await responseData.json();
-        return animalsData[0]; // คืนค่าข้อมูลสัตว์ตัวแรกที่เจอ
+        // return animalsData[0]; // คืนค่าข้อมูลสัตว์ตัวแรกที่เจอ
+        return animalsData[0];
     } catch (error) {
         console.error("Fetch Error:", error.message);
         return null;
     }
 }
 
-const data = await fetchAnimalFromNinja("Cheetah");
-console.table(data);
+// const data = await fetchAnimalFromNinja("cheetah");
+// console.log(data);
