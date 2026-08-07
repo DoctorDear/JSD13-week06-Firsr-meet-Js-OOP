@@ -190,13 +190,13 @@ function displayZoo() {
     const placesRow = zooPath.map((location) => location.symbol).join(" — ");
     // const pathwayRow = zooPath.map(() => "⬜");
     // pathwayRow[visitor.locationIndex] = visitor.symbol;
+    // console.log(pathwayRow.join(" — "));
 
     const pathwayRow = zooPath
-        .map((item, index) =>
+        .map((_, index) =>
             index === visitor.locationIndex ? visitor.symbol : "⬜",
         )
         .join(" — ");
-    // console.log(pathwayRow.join(" — "));
     console.log(bannerRow);
     console.log(placesRow);
     console.log(pathwayRow);
@@ -220,6 +220,7 @@ function inspectLocation() {
 }
 
 function prepareAnimalFood() {
+    console.log("The zookeeper is preparing the animal feed. ..")
     setTimeout(() => console.log("The animal feed is ready."), 2000);
 }
 
