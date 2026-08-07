@@ -186,17 +186,16 @@ function displayZoo() {
     // const placesRow = zooPath.map(function(location) {
     //     return location.symbol
     // });
-    // ก่อนเป็น
     const placesRow = zooPath.map((location) => location.symbol).join(" — ");
     // const pathwayRow = zooPath.map(() => "⬜");
     // pathwayRow[visitor.locationIndex] = visitor.symbol;
+    // console.log(pathwayRow.join(" — "));
 
     const pathwayRow = zooPath
-        .map((item, index) =>
+        .map((_, index) =>
             index === visitor.locationIndex ? visitor.symbol : "⬜",
         )
         .join(" — ");
-    // console.log(pathwayRow.join(" — "));
     console.log(bannerRow);
     console.log(placesRow);
     console.log(pathwayRow);
@@ -219,13 +218,16 @@ function inspectLocation() {
     }
 }
 
-function prepareAnimalFood() {
-    setTimeout(() => console.log("The animal feed is ready."), 2000);
+function prepareAnimalFood(callback) {
+    console.log("The zookeeper is preparing the animal feed. ..");
+    setTimeout(() => {
+        console.log("The animal feed is ready.");
+        callback();
+    }, 2000);
 }
 
 console.log(`Welcome to the ${zooName} Explorer.`);
 showZooDirectory();
 displayZoo();
 inspectLocation();
-prepareAnimalFood();
-askForCommand();
+prepareAnimalFood(askForCommand); // askForCommand เป็น callback
