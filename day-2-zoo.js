@@ -25,7 +25,15 @@ const zooPath = createZooPath(animals);
 // 🛠️ ฟังก์ชันช่วยเหลือ (Helper Functions)
 function showZooDirectory() {
     console.log("Zoo directory");
-    console.table(animals);
+
+    const formattedAnimals = animals.map((a) => ({
+        name: a.name,
+        species: a.species,
+        symbol: a.symbol,
+        scientificName: a.scientificName || "N/A",
+        habitat: a.habitat || "N/A",
+    }));
+    console.table(formattedAnimals);
     console.log("\n");
 }
 
@@ -66,8 +74,8 @@ function inspectLocation() {
                 `📖 Scientific Name: ${location.animal.scientificName}`,
             );
         }
-        if (location.animal.slogan) {
-            console.log(`💬 Slogan: ${location.animal.slogan}`);
+        if (location.animal.habitat) {
+            console.log(`🌿 Habitat: ${location.animal.habitat}`);
         }
     }
 }
@@ -143,7 +151,7 @@ async function addAnimalFromApi() {
             // ให้ API เติมข้อมูลให้เองอัตโนมัติ!
             const newAnimal = new Animal(info.name, species, "🐾");
             newAnimal.scientificName = info.taxonomy?.scientific_name;
-            newAnimal.slogan = info.characteristics?.slogan;
+            newAnimal.habitat = info.characteristics?.habitat;
 
             // ใส่ animal เข้า zoo
             animals.push(newAnimal);

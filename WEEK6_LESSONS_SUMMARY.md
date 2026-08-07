@@ -1,6 +1,6 @@
 # 📘 คู่มือสรุปบทเรียน: จาก OOP สู่การเชื่อมต่อ Fetch API ในระบบ Zoo (Week 6)
 
-เอกสารฉบับนี้สรุปขั้นตอนการคิด การวางแผน และการลงมือพัฒนาโปรแกรม **Terminal Zoo** ร่วมกับ **Ninja API Animals** เพื่อเป็นวิทยาทานและแหล่งอ้างอิงสำหรับการเรียนรู้ในอนาคต
+เอกสารฉบับนี้สรุปขั้นตอนการคิด การวางแผน การลงมือพัฒนา และเกร็ดการแก้ Bug ในโปรแกรม **Terminal Zoo** ร่วมกับ **Ninja API Animals** เพื่อเป็นวิทยาทานและการเรียนรู้ร่วมกัน
 
 ---
 
@@ -9,7 +9,7 @@
 - **โจทย์เดิม**: มีระบบ Zoo ใน Terminal ที่เขียนด้วย **OOP (Object-Oriented Programming)** ใน JavaScript โดยมีคลาสสัตว์หลัก เช่น `Animal`, `Lion`, `Elephant`, `Visitor` และแผนผังสวนสัตว์ `zooPath`
 - **เป้าหมายใหม่**:
   1. ดึงข้อมูลจริงบนอินเทอร์เน็ตผ่าน **Fetch API** จาก [API Ninjas Animals](https://api-ninjas.com/api/animals)
-  2. ทำให้ระบบรองรับการ **เพิ่มสัตว์ใหม่แบบ Dynamic (API Auto-Fill)** โดยผู้ใช้พิมพ์แค่ชื่อสัตว์คำเดียว แล้วระบบจะดึงข้อมูลจริงมาเติมให้อัตโนมัติ โดยไม่ต้อง Hardcode เขียน Class สัตว์ใหม่ทีละตัว
+  2. ทำให้ระบบรองรับการ **เพิ่มสัตว์ใหม่แบบ Dynamic (API Auto-Fill)** โดยผู้ใช้พิมพ์แค่ชื่อสัตว์คำเดียว แล้วระบบจะดึงข้อมูลจริง เช่น ชื่อวิทยาศาสตร์ (`scientific_name`) และถิ่นที่อยู่ (`habitat`) มาเติมให้อัตโนมัติ โดยไม่ต้อง Hardcode เขียน Class สัตว์ใหม่ทีละตัว
 
 ---
 
@@ -21,7 +21,7 @@
 
 ### 💡 หลักการที่ 2: เปลี่ยนจาก Hardcode เป็น Dynamic Auto-Fill
 - **เดิม**: ต้องเขียน `class Tiger extends Animal`, `class Penguin extends Animal` ทุกครั้งที่อยากได้สัตว์ใหม่
-- **ใหม่**: ใช้ **Class แม่ (`Animal`)** ตัวเดียว แล้วเมื่อผู้ใช้พิมพ์ชื่อสัตว์ เช่น `"panda"` ให้เอาคำว่า `"panda"` ไปดึงข้อมูลจาก API แล้วนำชื่อวิทยาศาสตร์ (`scientific_name`) และสโลแกน (`slogan`) มาเติมใส่ในวัตถุสัตว์นั้นทันที
+- **ใหม่**: ใช้ **Class แม่ (`Animal`)** ตัวเดียว แล้วเมื่อผู้ใช้พิมพ์ชื่อสัตว์ เช่น `"panda"` ให้เอาคำว่า `"panda"` ไปดึงข้อมูลจาก API แล้วนำชื่อวิทยาศาสตร์ (`scientific_name`) และถิ่นที่อยู่ (`habitat`) มาเติมใส่ในวัตถุสัตว์นั้นทันที
 
 ---
 
@@ -51,43 +51,77 @@ export async function fetchAnimalFromNinja(species) {
 
 ---
 
-### Step 2: เพิ่มฟังก์ชัน `addAnimalFromApi()` ใน `day-2-zoo.js`
+### Step 2: อธิบายโค้ด `addAnimalFromApi()` ใน `day-2-zoo.js` แบบบรรทัดต่อบรรทัด (Line-by-Line Breakdown)
+
 ```javascript
-async function addAnimalFromApi() {
-    rl.question(
-        "\nEnter animal species to add (e.g., panda, cheetah, wolf): ",
-        async (species) => {
-            console.log(`🔍 Searching for "${species}" data from Ninja API...`);
-            
-            // 1. ดึงข้อมูลจาก API
-            const info = await fetchAnimalFromNinja(species.trim());
-
-            if (!info) {
-                console.log(`❌ Animal not found.`);
-                askForCommand();
-                return;
-            }
-
-            // 2. ให้ API Auto-Fill เติมข้อมูลลง Object อัตโนมัติ
-            const newAnimal = new Animal(info.name, species, "🐾");
-            newAnimal.scientificName = info.taxonomy?.scientific_name;
-            newAnimal.slogan = info.characteristics?.slogan;
-
-            // 3. แทรกกรงสัตว์ใหม่เข้าสวนสัตว์ก่อน Food Court
-            animals.push(newAnimal);
-            zooPath.splice(zooPath.length - 1, 0, {
-                symbol: "🐾",
-                name: `${info.name} enclosure`,
-                animal: newAnimal,
-            });
-
-            console.log(`🎉 Successfully added ${info.name} to the zoo!`);
-            displayZoo();
-            askForCommand();
-        }
-    );
-}
+137: async function addAnimalFromApi() {
 ```
+> **`async`**: ประกาศฟังก์ชันแบบรอข้อมูล เพื่อให้ใช้ `await` ข้างในได้
+
+```javascript
+138:     rl.question(
+139:         "\nEnter animal species to add (e.g., panda, cheetah, wolf): ",
+140:         async (species) => {
+```
+> **`rl.question`**: หยุดรอรับข้อความที่ผู้ใช้พิมพ์ใน Terminal โดยเก็บค่าไว้ในตัวแปร `species`
+
+```javascript
+141:             console.log(`🔍 Searching for "${species}" data from Ninja API...`);
+```
+> แสดงข้อความแจ้งผู้ใช้ว่ากำลังค้นหาข้อมูลจาก Ninja API
+
+```javascript
+143:             const info = await fetchAnimalFromNinja(species.trimEnd());
+```
+> **`species.trimEnd()`**: ตัดช่องว่างท้ายข้อความออก  
+> **`fetchAnimalFromNinja(...)`**: เรียกฟังก์ชัน API ให้ไปดึงข้อมูล และใช้ `await` หยุดรอผลลัพธ์เก็บใส่ `info`
+
+```javascript
+145:             if (!info) {
+146:                 console.log(`❌ Animal not found.`);
+147:                 askForCommand();
+148:                 return;
+149:             }
+```
+> เช็คว่าหาข้อมูลสัตว์ไม่พบใช่ไหม (`!info`) ถ้าไม่พบ ให้แจ้งเตือน เปิดเมนูถามใหม่ แล้วสั่ง `return;` ออกจากฟังก์ชันทันที
+
+```javascript
+152:             const newAnimal = new Animal(info.name, species, "🐾");
+```
+> **`new Animal(...)`**: สร้าง Object สัตว์ตัวใหม่จาก Class แม่ โดยใช้ชื่อที่ได้จาก API (`info.name`)
+
+```javascript
+153:             newAnimal.scientificName = info.taxonomy?.scientific_name;
+154:             newAnimal.habitat = info.characteristics?.habitat;
+```
+> นำชื่อวิทยาศาสตร์และถิ่นที่อยู่ (`habitat`) ที่ได้จาก API แปะเพิ่มเข้าไปในตัวแปรของสัตว์ตัวนี้ (ใช้ `?.` กันโปรแกรมพัง)
+
+```javascript
+157:             animals.push(newAnimal);
+```
+> **`animals.push(...)`**: ยัดสัตว์ตัวใหม่เข้าไปต่อท้ายในอาร์เรย์รายการสัตว์ของสวนสัตว์
+
+```javascript
+158:             zooPath.splice(zooPath.length - 1, 0, {
+159:                 symbol: "🐾",
+160:                 name: `${info.name} enclosure`,
+161:                 animal: newAnimal,
+162:             });
+```
+> **`zooPath.splice(...)`**: แทรก Object กรงสัตว์ใหม่เข้าไปในแผนที่สวนสัตว์ก่อนถึงช่องสุดท้าย (Food Court)
+
+```javascript
+163:             console.log(
+164:                 `🎉 Successfully added ${info.name} (${info.taxonomy?.scientific_name}) to the zoo!`,
+165:             );
+```
+> แสดงข้อความแจ้งผู้ใช้ว่าเพิ่มสัตว์เข้าสวนสัตว์สำเร็จแล้ว
+
+```javascript
+166:             displayZoo();
+167:             askForCommand();
+```
+> วาดแผนผังสวนสัตว์ใหม่ขึ้นหน้าจอ (`displayZoo`) แล้ววนกลับไปเปิดรับคำสั่งถัดไป (`askForCommand`)
 
 ---
 
@@ -109,8 +143,8 @@ function inspectLocation() {
         if (location.animal.scientificName) {
             console.log(`   📖 Scientific Name: ${location.animal.scientificName}`);
         }
-        if (location.animal.slogan) {
-            console.log(`   💬 Slogan: ${location.animal.slogan}`);
+        if (location.animal.habitat) {
+            console.log(`   🌿 Habitat: ${location.animal.habitat}`);
         }
     }
 }
@@ -118,24 +152,40 @@ function inspectLocation() {
 
 ---
 
-### Step 4: ปรับปรุงระยะห่างการแสดงผลใน Terminal (UI Polish)
-เพิ่ม `console.log("")` ที่บรรทัดแรกของ `displayZoo()` เพื่อเว้นบรรทัดระหว่างผลลัพธ์ Inspect และแผนผังสวนสัตว์:
+### Step 4: ปรับปรุงตารางสวนสัตว์ `showZooDirectory()` ใน `day-2-zoo.js`
 ```javascript
-function displayZoo() {
-    console.log(""); // เว้นระยะห่างด้านบน 1 บรรทัด
-    const bannerRow = [`=== ${zooName} ===`];
-    // ... โค้ดเดิม ...
+function showZooDirectory() {
+    console.log("Zoo directory");
+
+    const formattedAnimals = animals.map((a) => ({
+        name: a.name,
+        species: a.species,
+        symbol: a.symbol,
+        scientificName: a.scientificName || "N/A",
+        habitat: a.habitat || "N/A", // ต้องใช้ตัวพิมพ์เล็ก a.habitat ให้ตรงกับที่บันทึก
+    }));
+    console.table(formattedAnimals);
+    console.log("\n");
 }
 ```
 
 ---
 
-## 🌟 4. ข้อคิดและ Key Takeaways (สำหรับนักพัฒนา)
+## 🐛 5. เกร็ดการแก้ Bug (Debugging Lessons Learned)
+
+1. **เรื่อง Case Sensitivity (ตัวพิมพ์เล็ก-พิมพ์ใหญ่)**:
+   - การบันทึกด้วย `a.habitat` (ตัวพิมพ์เล็ก) แต่อ่านค่าด้วย `a.Habitat` (ตัวพิมพ์ใหญ่) จะทำให้ JavaScript หาค่าไม่เจอและคืนค่าเป็น `undefined`
+   - **บทเรียน**: ใน JavaScript ตัวอักษรพิมพ์เล็กและพิมพ์ใหญ่ถือเป็นคนละตัวแปรกันเสมอ (Case-sensitive)
+2. **การเช็คเงื่อนไขให้ตรงตัวแปร**:
+   - การเปลี่ยนจากการเก็บ `slogan` มาเป็น `habitat` ต้องอย่าลืมเปลี่ยนเงื่อนไขใน `if (location.animal.habitat)` ให้ตรงกัน ไม่เช่นนั้นโค้ดจะไม่ยอมทำงาน
+
+---
+
+## 🌟 6. ข้อคิดและ Key Takeaways (สำหรับนักพัฒนา)
 
 1. **Keep It Simple (KISS Principle)**: เริ่มต้นจากโค้ดที่เรียบง่าย เข้าใจง่าย ไม่เขียนซับซ้อนเกินความจำเป็น
 2. **Defensive Coding & Safety**: ใช้ `try...catch` และ **Optional Chaining (`?.`)** เสมอเมื่อทำงานกับ API ป้องกันโปรแกรมล่มเมื่อข้อมูลขาดหาย
 3. **การแยกบทบาทของโค้ด (Modular Design)**: การแยกไฟล์ `api.js` กับ `day-2-zoo.js` ออกจากกัน ชะลอความสับสน ทำให้ทดสอบและอ่านโค้ดง่ายขึ้นมาก
-4. **กระบวนการปรับปรุงโค้ด (Refactoring Process)**: การถอยออกมารวบรวมความคิด แล้วลองเขียนใหม่ ช่วยให้ได้โค้ดที่กระชับและมีประสิทธิภาพมากกว่าเดิม
 
 ---
 *เอกสารนี้ถูกบันทึกไว้ในโปรเจกต์เพื่อเป็นวิทยาทานและการเรียนรู้ร่วมกัน* 🚀
