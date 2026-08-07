@@ -18,3 +18,5 @@ export async function fetchAnimalFromNinja(species) {
     }
 }
 
+const data = await fetchAnimalFromNinja("Cheetah");
+console.table(data);
